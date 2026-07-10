@@ -2,6 +2,7 @@
   "name": "mufar-business-erp",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "MuFar Business ERP - Modern cloud-based ERP platform",
   "scripts": {
     "install:server": "cd server && npm install",
