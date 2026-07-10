@@ -87,10 +87,6 @@ export default function Login() {
               {loading ? 'Signing in...' : 'Sign In'}
             </button>
           </form>
-
-          <p className="text-center text-sm text-gray-500 dark:text-gray-400 mt-6">
-            Default: admin@mufar.com / Admin@123
-          </p>
         </div>
 
         <p className="text-center text-xs text-gray-400 dark:text-gray-500 mt-6">

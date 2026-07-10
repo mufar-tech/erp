@@ -80,7 +80,7 @@ export default function Reports() {
             <button onClick={() => handleExport('sales')} className="btn-secondary flex items-center gap-2"><FiDownload className="w-4 h-4" /> Export</button>
           </div>
           <div className="h-72">
-            <ResponsiveContainer width="100%" height="100%">
+            <ResponsiveContainer width="100%" height={288}>
               <BarChart data={salesData || []}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                 <XAxis dataKey="_id" tickFormatter={(v) => `${v.month}/${v.year}`} tick={{ fontSize: 12, fill: '#9CA3AF' }} />
