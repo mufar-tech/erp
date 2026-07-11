@@ -203,6 +203,7 @@ export const warehouseAPI = {
 export const companyAPI = {
   getAll: () => api.get('/companies'),
   toggleStatus: (id) => api.put(`/companies/${id}/toggle-status`),
+  reactivateUsers: (id) => api.put(`/companies/${id}/reactivate-users`),
   updateSubscription: (id, data) => api.put(`/companies/${id}/subscription`, data),
   getStats: (id) => api.get(`/companies/${id}/stats`),
   delete: (id) => api.delete(`/companies/${id}`),

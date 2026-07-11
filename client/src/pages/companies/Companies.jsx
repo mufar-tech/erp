@@ -8,7 +8,7 @@ import { formatCurrency } from '../../utils/helpers';
 import { useConfirm } from '../../context/ConfirmContext';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
-import { FiUsers, FiCalendar, FiCheckCircle, FiXCircle, FiBarChart2, FiToggleLeft, FiTrash2, FiCreditCard, FiDollarSign, FiPackage, FiShoppingCart, FiFileText } from 'react-icons/fi';
+import { FiUsers, FiCalendar, FiCheckCircle, FiXCircle, FiBarChart2, FiToggleLeft, FiTrash2, FiCreditCard, FiDollarSign, FiPackage, FiShoppingCart, FiFileText, FiUserCheck } from 'react-icons/fi';
 
 const MONTHS = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -35,6 +35,12 @@ export default function Companies() {
     mutationFn: (id) => companyAPI.toggleStatus(id),
     onSuccess: () => { queryClient.invalidateQueries(['companies']); toast.success('Company status updated'); },
     onError: () => toast.error('Failed to update status'),
+  });
+
+  const reactivateMutation = useMutation({
+    mutationFn: (id) => companyAPI.reactivateUsers(id),
+    onSuccess: () => { queryClient.invalidateQueries(['companies']); toast.success('Users reactivated'); },
+    onError: () => toast.error('Failed to reactivate users'),
   });
 
   const subMutation = useMutation({
@@ -103,13 +109,19 @@ export default function Companies() {
               <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700">
                 <div className="flex flex-wrap gap-2">
                   {c.adminUsers.map((u) => (
-                    <div key={u._id} className="flex items-center gap-1.5 px-2.5 py-1 bg-gray-50 dark:bg-gray-700/50 rounded-lg text-xs">
-                      <div className="w-5 h-5 rounded-full bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center text-xs font-medium text-primary-700 dark:text-primary-300">
+                    <div key={u._id} className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs ${u.isActive === false ? 'bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800' : 'bg-gray-50 dark:bg-gray-700/50'}`}>
+                      <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-medium ${u.isActive === false ? 'bg-red-200 dark:bg-red-800 text-red-700 dark:text-red-300' : 'bg-primary-100 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'}`}>
                         {u.name.charAt(0).toUpperCase()}
                       </div>
-                      <span className="text-gray-700 dark:text-gray-300">{u.name}</span>
+                      <span className={u.isActive === false ? 'text-red-600 dark:text-red-400' : 'text-gray-700 dark:text-gray-300'}>{u.name}</span>
+                      {u.isActive === false && <FiXCircle className="w-3 h-3 text-red-500" />}
                     </div>
                   ))}
+                  {c.isActive && c.adminUsers?.some(u => u.isActive === false) && (
+                    <button onClick={() => reactivateMutation.mutate(c._id)} className="flex items-center gap-1 px-2.5 py-1 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-lg text-xs text-green-700 dark:text-green-300 hover:bg-green-100 dark:hover:bg-green-900/40 transition-colors">
+                      <FiUserCheck className="w-3 h-3" /> Reactivate All
+                    </button>
+                  )}
                 </div>
               </div>
             )}
