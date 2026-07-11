@@ -202,6 +202,10 @@ export const warehouseAPI = {
 
 export const companyAPI = {
   getAll: () => api.get('/companies'),
+  toggleStatus: (id) => api.put(`/companies/${id}/toggle-status`),
+  updateSubscription: (id, data) => api.put(`/companies/${id}/subscription`, data),
+  getStats: (id) => api.get(`/companies/${id}/stats`),
+  delete: (id) => api.delete(`/companies/${id}`),
 };
 
 export default api;
