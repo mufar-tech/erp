@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { reportAPI } from '../../services/api';
 import PageHeader from '../../components/ui/PageHeader';
-import { formatCurrency, formatDate } from '../../utils/helpers';
+import { formatCurrency } from '../../utils/helpers';
 import { FiDownload } from 'react-icons/fi';
 import toast from 'react-hot-toast';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
@@ -12,10 +12,11 @@ export default function Reports() {
   const [from, setFrom] = useState(new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0]);
   const [to, setTo] = useState(new Date().toISOString().split('T')[0]);
 
-  const { data: salesData } = useQuery({
+  const { data: salesData, isError: salesError } = useQuery({
     queryKey: ['report-sales', from, to],
     queryFn: async () => { const res = await reportAPI.getSales({ from, to }); return res.data.data; },
     enabled: tab === 'sales',
+    retry: 1,
   });
 
   const { data: stockData } = useQuery({
@@ -79,18 +80,24 @@ export default function Reports() {
             <h3 className="text-lg font-semibold">Sales Report</h3>
             <button onClick={() => handleExport('sales')} className="btn-secondary flex items-center gap-2"><FiDownload className="w-4 h-4" /> Export</button>
           </div>
+          {salesError ? (
+            <div className="text-center py-12 text-red-500">Failed to load sales report. Please try again.</div>
+          ) : (
           <div className="h-72">
             <ResponsiveContainer width="100%" height={288}>
               <BarChart data={salesData || []}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                <XAxis dataKey="_id" tickFormatter={(v) => `${v.month}/${v.year}`} tick={{ fontSize: 12, fill: '#9CA3AF' }} />
+                <XAxis dataKey="_id" tickFormatter={(v) => {
+                  if (!v?.month || !v?.year) return '';
+                  return `${v.month}/${v.year}`;
+                }} tick={{ fontSize: 12, fill: '#9CA3AF' }} />
                 <YAxis tick={{ fontSize: 12, fill: '#9CA3AF' }} />
                 <Tooltip contentStyle={{ backgroundColor: '#1F2937', border: 'none', borderRadius: '8px', color: '#fff' }} formatter={(value) => [formatCurrency(value), 'Sales']} />
                 <Bar dataKey="total" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="count" fill="#22c55e" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>
+          )}
         </div>
       )}
 

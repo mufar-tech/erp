@@ -6,17 +6,22 @@ import StatCard from '../../components/ui/StatCard';
 import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import { formatCurrency, formatDate, getStatusColor } from '../../utils/helpers';
 import { FiDollarSign, FiShoppingCart, FiUsers, FiTruck, FiAlertTriangle, FiTrendingUp, FiArrowUp, FiArrowDown } from 'react-icons/fi';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function Dashboard() {
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ['dashboard'],
     queryFn: async () => {
       const res = await dashboardAPI.get();
       return res.data.data;
     },
     refetchInterval: 60000,
+    retry: 1,
   });
+
+  if (isError) {
+    return <div className="text-center py-12 text-red-500">Failed to load dashboard data. Please try again.</div>;
+  }
 
   if (isLoading) return <LoadingSpinner size="lg" />;
 
@@ -66,7 +71,10 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.2} />
                   <XAxis
                     dataKey="_id"
-                    tickFormatter={(v) => `${['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][v.month]}`}
+                    tickFormatter={(v) => {
+                      if (!v?.month) return '';
+                      return ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][v.month] || '';
+                    }}
                     tick={{ fontSize: 12, fill: '#9CA3AF' }}
                   />
                   <YAxis tick={{ fontSize: 12, fill: '#9CA3AF' }} />
