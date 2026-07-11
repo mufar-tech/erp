@@ -17,7 +17,7 @@ exports.getAllCompanies = async (req, res, next) => {
     const companiesWithStats = await Promise.all(companies.map(async (c) => {
       const userCount = await User.countDocuments({ companyId: c._id });
       const adminUsers = await User.find({ companyId: c._id, role: { $in: ['super_admin', 'admin'] } })
-        .select('name email role lastLogin')
+        .select('name email role lastLogin isActive')
         .lean();
       const invoiceCount = await Invoice.countDocuments({ companyId: c._id });
       const totalRevenue = await Invoice.aggregate([
@@ -54,6 +54,18 @@ exports.toggleCompanyStatus = async (req, res, next) => {
     await User.updateMany({ companyId: company._id }, { isActive: company.isActive });
 
     res.json({ success: true, data: company, message: `Company ${company.isActive ? 'activated' : 'deactivated'}. Users ${company.isActive ? 'reactivated' : 'deactivated'}.` });
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.reactivateUsers = async (req, res, next) => {
+  try {
+    const company = await Company.findById(req.params.id);
+    if (!company) throw new AppError('Company not found', 404);
+
+    const result = await User.updateMany({ companyId: company._id }, { isActive: true });
+    res.json({ success: true, message: `${result.modifiedCount} users reactivated.` });
   } catch (error) {
     next(error);
   }
