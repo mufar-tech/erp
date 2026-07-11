@@ -43,6 +43,7 @@ app.use('/api/reports', require('./routes/reports'));
 app.use('/api/tasks', require('./routes/tasks'));
 app.use('/api/leads', require('./routes/leads'));
 app.use('/api/forms', require('./routes/forms'));
+app.use('/api/companies', require('./routes/companies'));
 app.use('/api/notifications', require('./routes/notifications'));
 app.use('/api/gst', require('./routes/gst'));
 app.use('/api/ai', require('./routes/ai'));

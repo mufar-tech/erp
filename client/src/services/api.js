@@ -200,4 +200,8 @@ export const warehouseAPI = {
   delete: (id) => api.delete(`/warehouses/${id}`),
 };
 
+export const companyAPI = {
+  getAll: () => api.get('/companies'),
+};
+
 export default api;

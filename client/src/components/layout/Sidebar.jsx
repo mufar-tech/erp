@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { FiHome, FiUsers, FiShoppingBag, FiPackage, FiClipboard, FiDollarSign, FiTrendingUp, FiFileText, FiSettings, FiGrid, FiMessageSquare, FiCalendar, FiLayers, FiBell, FiBookmark, FiHelpCircle, FiChevronDown, FiChevronUp, FiX } from 'react-icons/fi';
+import { FiHome, FiUsers, FiShoppingBag, FiPackage, FiClipboard, FiDollarSign, FiTrendingUp, FiFileText, FiSettings, FiGrid, FiMessageSquare, FiCalendar, FiLayers, FiBell, FiBookmark, FiHelpCircle, FiChevronDown, FiChevronUp, FiX, FiServer } from 'react-icons/fi';
 
 const menuItems = [
   { path: '/dashboard', label: 'Dashboard', icon: FiHome },
@@ -51,6 +51,13 @@ export default function Sidebar({ open, onClose }) {
               <span>{item.label}</span>
             </NavLink>
           ))}
+
+          {user?.role === 'super_admin' && (
+            <NavLink to="/companies" onClick={onClose} className={`sidebar-link ${location.pathname.startsWith('/companies') ? 'sidebar-link-active' : 'sidebar-link-inactive'}`}>
+              <FiServer className="w-5 h-5 flex-shrink-0" />
+              <span>Companies</span>
+            </NavLink>
+          )}
 
           <div className="pt-4 mt-4 border-t border-gray-200 dark:border-gray-700">
             <NavLink to="/settings" onClick={onClose} className={`sidebar-link ${location.pathname === '/settings' ? 'sidebar-link-active' : 'sidebar-link-inactive'}`}>

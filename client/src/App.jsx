@@ -1,6 +1,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './components/layout/AppLayout';
 import Login from './pages/auth/Login';
+import Register from './pages/auth/Register';
 import Dashboard from './pages/dashboard/Dashboard';
 import Customers from './pages/customers/Customers';
 import CustomerDetail from './pages/customers/CustomerDetail';
@@ -19,11 +20,13 @@ import Leads from './pages/leads/Leads';
 import Forms from './pages/forms/Forms';
 import Notifications from './pages/notifications/Notifications';
 import Settings from './pages/settings/Settings';
+import Companies from './pages/companies/Companies';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/customers" element={<Customers />} />
@@ -42,6 +45,7 @@ export default function App() {
         <Route path="/leads" element={<Leads />} />
         <Route path="/forms" element={<Forms />} />
         <Route path="/notifications" element={<Notifications />} />
+        <Route path="/companies" element={<Companies />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
       </Route>
