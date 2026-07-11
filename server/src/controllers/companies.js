@@ -44,14 +44,16 @@ exports.toggleCompanyStatus = async (req, res, next) => {
     const company = await Company.findById(req.params.id);
     if (!company) throw new AppError('Company not found', 404);
 
+    if (company._id.toString() === req.companyId.toString()) {
+      throw new AppError('Cannot deactivate your own company', 400);
+    }
+
     company.isActive = !company.isActive;
     await company.save();
 
-    if (!company.isActive) {
-      await User.updateMany({ companyId: company._id }, { isActive: false });
-    }
+    await User.updateMany({ companyId: company._id }, { isActive: company.isActive });
 
-    res.json({ success: true, data: company });
+    res.json({ success: true, data: company, message: `Company ${company.isActive ? 'activated' : 'deactivated'}. Users ${company.isActive ? 'reactivated' : 'deactivated'}.` });
   } catch (error) {
     next(error);
   }
@@ -129,6 +131,10 @@ exports.deleteCompany = async (req, res, next) => {
   try {
     const company = await Company.findById(req.params.id);
     if (!company) throw new AppError('Company not found', 404);
+
+    if (company._id.toString() === req.companyId.toString()) {
+      throw new AppError('Cannot delete your own company', 400);
+    }
 
     const models = [User, Customer, Supplier, Product, Invoice, Purchase, Expense, Payment, Ledger];
     const results = await Promise.all(models.map(async (Model) => {
