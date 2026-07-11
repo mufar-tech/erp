@@ -6,6 +6,7 @@ import LoadingSpinner from '../../components/ui/LoadingSpinner';
 import Modal from '../../components/ui/Modal';
 import { formatCurrency } from '../../utils/helpers';
 import { useConfirm } from '../../context/ConfirmContext';
+import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 import { FiUsers, FiCalendar, FiCheckCircle, FiXCircle, FiBarChart2, FiToggleLeft, FiTrash2, FiCreditCard, FiDollarSign, FiPackage, FiShoppingCart, FiFileText } from 'react-icons/fi';
 
@@ -13,7 +14,9 @@ const MONTHS = ['', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep
 
 export default function Companies() {
   const queryClient = useQueryClient();
+  const { company: myCompany } = useAuth();
   const confirm = useConfirm();
+  const isMyCompany = (c) => c._id === myCompany?.id;
   const [expandedId, setExpandedId] = useState(null);
   const [subModal, setSubModal] = useState(null);
 
@@ -115,15 +118,19 @@ export default function Companies() {
               <button onClick={() => setExpandedId(expandedId === c._id ? null : c._id)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
                 <FiBarChart2 className="w-3.5 h-3.5" /> {expandedId === c._id ? 'Hide Stats' : 'Stats'}
               </button>
-              <button onClick={() => toggleMutation.mutate(c._id)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
-                <FiToggleLeft className="w-3.5 h-3.5" /> {c.isActive ? 'Deactivate' : 'Activate'}
-              </button>
+              {!isMyCompany(c) && (
+                <button onClick={() => toggleMutation.mutate(c._id)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
+                  <FiToggleLeft className="w-3.5 h-3.5" /> {c.isActive ? 'Deactivate' : 'Activate'}
+                </button>
+              )}
               <button onClick={() => setSubModal(c)} className="btn-secondary flex items-center gap-1.5 text-xs py-1.5">
                 <FiCreditCard className="w-3.5 h-3.5" /> Subscription
               </button>
-              <button onClick={() => handleDelete(c)} className="btn-danger flex items-center gap-1.5 text-xs py-1.5">
-                <FiTrash2 className="w-3.5 h-3.5" /> Delete
-              </button>
+              {!isMyCompany(c) && (
+                <button onClick={() => handleDelete(c)} className="btn-danger flex items-center gap-1.5 text-xs py-1.5">
+                  <FiTrash2 className="w-3.5 h-3.5" /> Delete
+                </button>
+              )}
             </div>
 
             {expandedId === c._id && (
