@@ -7,12 +7,13 @@ const Notification = require('../models/Notification');
 const { generateInvoiceNumber } = require('../utils/helpers');
 const { generateInvoicePDF, uploadPDFToCloudinary } = require('../utils/pdf');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getInvoices = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, search, customerId, paymentStatus, from, to } = req.query;
     const filter = { companyId: req.companyId };
-    if (search) filter.invoiceNumber = { $regex: search, $options: 'i' };
+    if (search) Object.assign(filter, searchFilter(['invoiceNumber'], search));
     if (customerId) filter.customerId = customerId;
     if (paymentStatus) filter.paymentStatus = paymentStatus;
     if (from || to) {

@@ -1,11 +1,12 @@
 const User = require('../models/User');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getUsers = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, search, role } = req.query;
     const filter = { companyId: req.companyId };
-    if (search) filter.name = { $regex: search, $options: 'i' };
+    if (search) Object.assign(filter, searchFilter(['name'], search));
     if (role) filter.role = role;
 
     const users = await User.find(filter)

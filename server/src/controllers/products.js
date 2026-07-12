@@ -1,18 +1,13 @@
 const Product = require('../models/Product');
 const StockMovement = require('../models/StockMovement');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getProducts = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, search, categoryId, isActive, lowStock } = req.query;
     const filter = { companyId: req.companyId };
-    if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { sku: { $regex: search, $options: 'i' } },
-        { barcode: { $regex: search, $options: 'i' } },
-      ];
-    }
+    if (search) Object.assign(filter, searchFilter(['name', 'sku', 'barcode'], search));
     if (categoryId) filter.categoryId = categoryId;
     if (isActive !== undefined) filter.isActive = isActive === 'true';
     if (lowStock === 'true') filter.$expr = { $lte: ['$stock', '$lowStockAlert'] };

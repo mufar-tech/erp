@@ -5,12 +5,13 @@ const Ledger = require('../models/Ledger');
 const StockMovement = require('../models/StockMovement');
 const { generateInvoiceNumber } = require('../utils/helpers');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getPurchases = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, search, supplierId, paymentStatus, from, to } = req.query;
     const filter = { companyId: req.companyId };
-    if (search) filter.purchaseNumber = { $regex: search, $options: 'i' };
+    if (search) Object.assign(filter, searchFilter(['purchaseNumber'], search));
     if (supplierId) filter.supplierId = supplierId;
     if (paymentStatus) filter.paymentStatus = paymentStatus;
     if (from || to) {
