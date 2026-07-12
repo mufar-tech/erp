@@ -2,18 +2,13 @@ const Customer = require('../models/Customer');
 const Invoice = require('../models/Invoice');
 const Payment = require('../models/Payment');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getCustomers = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, search, isActive } = req.query;
     const filter = { companyId: req.companyId };
-    if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-      ];
-    }
+    if (search) Object.assign(filter, searchFilter(['name', 'phone', 'email'], search));
     if (isActive !== undefined) filter.isActive = isActive === 'true';
 
     const customers = await Customer.find(filter)

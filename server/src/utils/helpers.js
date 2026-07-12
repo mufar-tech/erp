@@ -1,3 +1,5 @@
+const { safeRegex } = require('./sanitize');
+
 const generateInvoiceNumber = async (Model, companyId, prefix = 'INV') => {
   const count = await Model.countDocuments({ companyId });
   const year = new Date().getFullYear().toString().slice(-2);
@@ -29,9 +31,10 @@ const buildFilter = (query, allowedFields) => {
   for (const field of allowedFields) {
     if (query[field] !== undefined) {
       if (typeof query[field] === 'string') {
-        filter[field] = { $regex: query[field], $options: 'i' };
+        filter[field] = { $regex: safeRegex(query[field]), $options: 'i' };
       } else {
-        filter[field] = query[field];
+        const sanitized = JSON.parse(JSON.stringify(query[field]));
+        filter[field] = sanitized;
       }
     }
   }

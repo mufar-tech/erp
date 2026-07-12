@@ -2,17 +2,13 @@ const Supplier = require('../models/Supplier');
 const Purchase = require('../models/Purchase');
 const Payment = require('../models/Payment');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getSuppliers = async (req, res, next) => {
   try {
     const { page = 1, limit = 20, search, isActive } = req.query;
     const filter = { companyId: req.companyId };
-    if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-      ];
-    }
+    if (search) Object.assign(filter, searchFilter(['name', 'phone'], search));
     if (isActive !== undefined) filter.isActive = isActive === 'true';
 
     const suppliers = await Supplier.find(filter).sort({ name: 1 }).skip((page - 1) * limit).limit(Number(limit));

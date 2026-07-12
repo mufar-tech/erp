@@ -3,6 +3,7 @@ const Customer = require('../models/Customer');
 const Task = require('../models/Task');
 const Notification = require('../models/Notification');
 const { AppError } = require('../middleware/errorHandler');
+const { searchFilter } = require('../utils/search');
 
 exports.getLeads = async (req, res, next) => {
   try {
@@ -11,13 +12,7 @@ exports.getLeads = async (req, res, next) => {
     if (status) filter.status = status;
     if (source) filter.source = source;
     if (assignedTo) filter.assignedTo = assignedTo;
-    if (search) {
-      filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
-        { phone: { $regex: search, $options: 'i' } },
-      ];
-    }
+    if (search) Object.assign(filter, searchFilter(['name', 'email', 'phone'], search));
 
     const leads = await Lead.find(filter)
       .populate('assignedTo', 'name email')
