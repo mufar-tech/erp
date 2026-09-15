@@ -29,19 +29,76 @@ Modern cloud-based ERP and business management platform inspired by BUSY, Tally,
 - **Storage:** Cloudinary
 - **Deployment:** Vercel (frontend), Render (backend)
 
-## Quick Start
+## Cloning & Installation
+
+### Prerequisites
+
+- **Node.js** (v16 or later) and **npm**
+- **MongoDB** — a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster or a local MongoDB instance
+- **Git**
+
+### 1. Clone the repository
 
 ```bash
-# Install dependencies
+git clone https://github.com/mufar-tech/erp.git
+cd erp
+```
+
+> If you host a copy under your own GitHub account, replace the URL with your fork.
+
+### 2. Install dependencies
+
+```bash
 npm run install:all
+```
 
-# Configure environment
+This installs dependencies for both the `server/` and `client/` folders.
+
+### 3. Configure environment variables
+
+Create the `.env` files from the provided examples:
+
+```bash
 cp server/.env.example server/.env
-# Edit server/.env with your MongoDB URI, JWT secrets, etc.
+cp client/.env.example client/.env
+```
 
-# Run development
+**Server (`server/.env`):**
+
+| Variable | Purpose |
+| --- | --- |
+| `MONGODB_URI` | Your MongoDB connection string — create a free cluster on MongoDB Atlas if needed |
+| `JWT_SECRET`, `JWT_REFRESH_SECRET` | Change to strong random values |
+| `CLOUDINARY_*` | Required only for image uploads (free account at Cloudinary) |
+| `TWILIO_*` | Required only for WhatsApp integration |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Default admin account created on first run |
+| `FRONTEND_URL` | URL of the running frontend (default `http://localhost:5173`) |
+
+**Client (`client/.env`):**
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Backend API URL (default `http://localhost:5000/api`) |
+
+### 4. Run in development
+
+```bash
 npm run dev
 ```
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+
+Log in with the default admin credentials from `ADMIN_EMAIL` / `ADMIN_PASSWORD` in `server/.env`.
+
+### 5. Build for production
+
+```bash
+npm run build:client
+npm run start:server
+```
+
+Serve the built `client/dist/` folder with any static host (e.g. Vercel) and run the backend on the server.
 
 ## Deployment
 
